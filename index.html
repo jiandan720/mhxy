@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mhxy · GitHub 自动 Commit — 文档与在线配置器</title>
+<meta name="description" content="mhxy 使用 GitHub Actions 定时自动提交，保持你的 GitHub 贡献图常绿。在线配置器：填昵称和邮箱，一键生成你的 ci.yml。">
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--green:#3fb950;--green2:#26a641;--accent:#58a6ff}
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+  a{color:var(--accent)} .wrap{max-width:920px;margin:0 auto;padding:0 20px 64px}
+  header{padding:56px 0 8px;text-align:center}
+  h1{font-size:34px;margin:0 0 8px} h1 .g{color:var(--green)}
+  .sub{color:var(--muted);max-width:640px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(49,1fr);gap:3px;max-width:640px;margin:28px auto 6px}
+  .cell{aspect-ratio:1;border-radius:2px;background:#21262d}
+  .cell.l1{background:#0e4429}.cell.l2{background:#006d32}.cell.l3{background:#26a641}.cell.l4{background:#39d353}
+  .legend{color:var(--muted);font-size:12px;text-align:center}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin-top:26px}
+  h2{margin:0 0 12px;font-size:21px} h3{margin:18px 0 6px;font-size:16px}
+  ol,ul{padding-left:22px} code{background:#21262d;padding:1px 6px;border-radius:5px;font-size:.92em}
+  pre{background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font-size:13px;line-height:1.55}
+  label{display:block;font-size:14px;margin:12px 0 4px;color:var(--muted)}
+  input[type=text],input[type=email],input[type=time]{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:#0d1117;color:var(--text);font-size:15px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:640px){.row{grid-template-columns:1fr}}
+  .times{display:flex;gap:10px;flex-wrap:wrap}.times input{width:130px}
+  .btn{display:inline-block;border:0;cursor:pointer;background:var(--green2);color:#fff;padding:10px 18px;border-radius:8px;font-size:15px;margin:14px 8px 0 0}
+  .btn.ghost{background:#21262d;color:var(--text);border:1px solid var(--line)}
+  .hint{font-size:13px;color:var(--muted)} .warn{background:#2d1f04;border:1px solid #9e6a03;color:#f0c674;border-radius:8px;padding:10px 14px;font-size:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>mhxy · 让 GitHub 贡献图<span class="g">常绿</span></h1>
+  <p class="sub">一个基于 GitHub Actions 的自动提交小工具：按你设定的时间定时执行空提交，提交信息为 “Make Program Every Day!”。本页面是它的官方文档站，并提供<strong>在线配置器</strong>——不用改代码，填好信息就能生成你自己的 <code>ci.yml</code>。</p>
+  <div class="grid" id="grass"></div>
+  <p class="legend">贡献图示意 — 绿色越深，当天提交越多</p>
+</header>
+
+<section>
+  <h2>它是怎么工作的</h2>
+  <ol>
+    <li><strong>定时触发</strong>：GitHub Actions 按 workflow 里的 cron 计划自动运行，无需你本地开机，也不需要任何服务器 24 小时在线值守触发——计划写在仓库的 <code>.github/workflows/ci.yml</code> 中。</li>
+    <li><strong>随机决定</strong>：仓库默认版每次运行时以约 50% 的概率决定是否提交（<code>$RANDOM % 2</code>），让绿点分布看起来更自然；配置器里可以关掉，改成每次必提交。</li>
+    <li><strong>空提交并推送</strong>：以你填写的昵称和邮箱执行 <code>git commit --allow-empty</code> 并 push 回仓库，贡献图随之变绿。</li>
+  </ol>
+</section>
+
+<section>
+  <h2>在线配置器</h2>
+  <p class="hint">GitHub Actions 的 cron 用的是 <strong>UTC 时间</strong>。下面填的是<strong>北京时间</strong>，生成时会自动换算成 UTC，你不用自己减 8 小时——这也是大家最容易填错的地方。仓库默认的 UTC 01:00 / 05:00 / 10:00，对应的正是北京时间 09:00 / 13:00 / 18:00。</p>
+  <div class="row">
+    <div><label for="uname">GitHub 昵称（git user.name）</label><input type="text" id="uname" placeholder="例如：年年有鱼"></div>
+    <div><label for="uemail">提交邮箱（git user.email，需与 GitHub 账号绑定邮箱一致才会变绿）</label><input type="email" id="uemail" placeholder="例如：you@example.com"></div>
+  </div>
+  <label>每天提交的时间点（北京时间，可增减）</label>
+  <div class="times" id="times">
+    <input type="time" value="09:00"><input type="time" value="13:00"><input type="time" value="18:00">
+  </div>
+  <button class="btn ghost" id="addTime" type="button">+ 加一个时间点</button>
+  <label style="margin-top:16px"><input type="checkbox" id="random" checked style="width:auto;margin-right:6px">启用随机决定（约 50% 概率才提交，更自然）</label>
+  <div>
+    <button class="btn" id="gen" type="button">生成 ci.yml</button>
+    <button class="btn ghost" id="copy" type="button">复制</button>
+    <button class="btn ghost" id="dl" type="button">下载 ci.yml</button>
+  </div>
+  <h3>生成结果（放到仓库的 .github/workflows/ci.yml）</h3>
+  <pre id="out"># 点上面的“生成 ci.yml”</pre>
+  <p class="hint" id="explain"></p>
+</section>
+
+<section>
+  <h2>使用教程（3 步）</h2>
+  <ol>
+    <li>打开仓库 <a href="https://github.com/jiandan720/mhxy" target="_blank" rel="noopener">github.com/jiandan720/mhxy</a>，点右上角 <strong>Use this template</strong> 复制到你自己的账号。<span class="warn" style="display:block;margin-top:6px">千万不要 Fork：Fork 的提交动态不计入你的贡献图，不会变绿。</span></li>
+    <li>把上面配置器生成的 <code>ci.yml</code> 覆盖你仓库里的 <code>.github/workflows/ci.yml</code>（关键就是昵称、邮箱两处，和仓库原版需要手改的行是同一处）。</li>
+    <li>到 Actions 页确认 workflow 已启用，之后它会按计划自动运行；也可以在 Actions 页手动 <em>Run workflow</em> 先测试一次。</li>
+  </ol>
+  <h3>cron 语法速查</h3>
+  <table>
+    <tr><th>字段</th><th>分钟</th><th>小时</th><th>日</th><th>月</th><th>星期</th></tr>
+    <tr><td>范围</td><td>0–59</td><td>0–23</td><td>1–31</td><td>1–12</td><td>0–6（0=周日）</td></tr>
+    <tr><td colspan="6"><code>*</code> 任意值 · <code>,</code> 分隔多个值 · <code>-</code> 范围 · <code>/</code> 步长，如 <code>*/15 * * * *</code> 表示每 15 分钟（受 GitHub 限制，实际最低约 5 分钟一次）</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>常见问题</h2>
+  <h3>提交了为什么不变绿？</h3>
+  <p>最常见的原因是提交邮箱没有绑定到你的 GitHub 账号，或用了 Fork 的仓库。检查 Settings → Emails 里有没有配置器里填的那个邮箱。</p>
+  <h3>会不会被 GitHub 停掉？</h3>
+  <p>定时 workflow 长期无活动可能被 GitHub 自动暂停，仓库有持续提交时一般不受影响；如果发现停了，去 Actions 页重新 Enable 即可。本工具只做空提交练手和保持活跃，请勿用它伪造真实工作成果用于求职等正式场合。</p>
+  <h3>需要服务器吗？</h3>
+  <p>工具本身靠 GitHub Actions 运行，不需要服务器。本站（文档 + 配置器）是项目的公开演示与文档站点，独立托管运行，方便新用户先在线生成配置再上手。</p>
+</section>
+
+<footer>
+  mhxy · MIT License · 仓库：<a href="https://github.com/jiandan720/mhxy">github.com/jiandan720/mhxy</a>
+</footer>
+</div>
+<script>
+// 贡献图示意
+(function(){var g=document.getElementById('grass');var s='';for(var i=0;i<49*7;i++){var r=Math.random();s+='<div class="cell '+(r>.82?'l4':r>.62?'l3':r>.42?'l2':r>.24?'l1':'')+'"></div>';}g.innerHTML=s;})();
+function bjToUtc(t){var p=t.split(':');var h=parseInt(p[0],10),m=parseInt(p[1],10);var uh=h-8;if(uh<0)uh+=24;return m+' '+uh+' * * *';}
+function gen(){
+  var name=document.getElementById('uname').value.trim()||'your-name';
+  var email=document.getElementById('uemail').value.trim()||'you@example.com';
+  var times=[];document.querySelectorAll('#times input[type=time]').forEach(function(i){if(i.value)times.push(i.value);});
+  if(!times.length)times=['09:00'];
+  var crons=times.map(bjToUtc);
+  var cronLines=crons.map(function(c){return '    - cron: "'+c+'"';}).join('\n');
+  var random=document.getElementById('random').checked;
+  var randomStep=random?'\n      - name: Random Decide for Submitting\n        id: random_decision\n        run: echo "should_commit=$(( $RANDOM % 2 ))" >> $GITHUB_ENV\n':'';
+  var cond=random?'\n        if: env.should_commit == \'1\'':'';
+  var yml='name: ci\n\non:\n  schedule:\n'+cronLines+'\n  workflow_dispatch:\n\njobs:\n  autogreen:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Clone repository\n        uses: actions/checkout@v4\n'+randomStep+'      - name: '+(random?'Conditional commit':'Commit')+cond+'\n        run: |\n          git config --local user.email "'+email+'"\n          git config --local user.name "'+name+'"\n          git remote set-url origin https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}\n          git pull --rebase\n          git commit --allow-empty -m "Make Program Every Day!"\n          git push\n';
+  document.getElementById('out').textContent=yml;
+  document.getElementById('explain').textContent='已按北京时间 '+times.join('、')+' 换算为 UTC cron：'+crons.join('；')+'。每天触发 '+times.length+' 次'+(random?'，每次约 50% 概率真正提交，平均每天约 '+(times.length/2)+' 个绿点。':'，每次都会提交。');
+  return yml;
+}
+document.getElementById('gen').addEventListener('click',gen);
+document.getElementById('addTime').addEventListener('click',function(){var i=document.createElement('input');i.type='time';i.value='21:00';document.getElementById('times').appendChild(i);});
+document.getElementById('copy').addEventListener('click',function(){var t=document.getElementById('out').textContent;if(t.indexOf('#')===0)t=gen();navigator.clipboard.writeText(t);this.textContent='已复制';var b=this;setTimeout(function(){b.textContent='复制';},1500);});
+document.getElementById('dl').addEventListener('click',function(){var t=document.getElementById('out').textContent;if(t.indexOf('#')===0)t=gen();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/yaml'}));a.download='ci.yml';a.click();});
+gen();
+</script>
+</body>
+</html>
