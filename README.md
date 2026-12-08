@@ -4,7 +4,16 @@
 自动保持 GitHub 提交状态常绿。
 
 
+## 在线文档与配置器
+
+不会手改 ci.yml？打开项目文档站，用在线配置器填昵称、邮箱和每天想提交的时间（填北京时间即可，页面会自动换算成GitHub 用的 UTC 时间），一键生成你自己的 ci.yml：
+
+- 文档站：https://jiandan720.github.io/mhxy/
+
+配置器生成的文件与本仓库 .github/workflows/ci.yml 结构一致：定时触发 → 随机决定（约 50% 概率） → 空提交 “Make Program Every Day!” 并推送。
+
 ## 原理
+
 
 使用 GitHub Actions 的定时任务功能，每隔一段时间自动执行 `git commit`，提交信息为 "Make Program Every Day!"
 
